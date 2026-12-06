@@ -17,7 +17,11 @@ const REPO_DIR = process.cwd();
 
 // ============= Helpers =============
 async function fetchJSON(url) {
-  const resp = await fetch(url, { headers: { 'User-Agent': UA } });
+  // AIHOT 接口只发压缩内容，缺少 Accept-Encoding 会返回 406 compression-required。
+  // undici 默认会带 gzip/br，但显式声明更稳（历史上一次缺声明导致静默回退旧接口）。
+  const resp = await fetch(url, {
+    headers: { 'User-Agent': UA, 'Accept-Encoding': 'gzip, deflate, br' },
+  });
   if (!resp.ok) return null;
   return resp.json();
 }
